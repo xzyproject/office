@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "https://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.manufacturing.office.mapper.RequisitionLineMapper">
+  <insert id="insert" useGeneratedKeys="true" keyProperty="id">
+    INSERT INTO requisition_line (requisition_id, item_id, qty_requested, qty_approved)
+    VALUES (#{requisitionId}, #{itemId}, #{qtyRequested}, #{qtyApproved})
+  </insert>
+  <select id="findByRequisitionId" resultType="RequisitionLine">
+    SELECT id, requisition_id, item_id, qty_requested, qty_approved
+    FROM requisition_line WHERE requisition_id = #{reqId}
+  </select>
+  <update id="updateQtyApproved">
+    UPDATE requisition_line SET qty_approved = #{qtyApproved} WHERE id = #{id}
+  </update>
+  <select id="findLinesWithItem" resultType="map">
+    SELECT l.id, l.item_id AS itemId, i.name AS itemName, i.sku, i.unit,
+           l.qty_requested AS qtyRequested, l.qty_approved AS qtyApproved
+    FROM requisition_line l
+    JOIN supply_item i ON l.item_id = i.id
+    WHERE l.requisition_id = #{reqId}
+  </select>
+</mapper>

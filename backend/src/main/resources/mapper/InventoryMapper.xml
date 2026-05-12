@@ -1,0 +1,48 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "https://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.manufacturing.office.mapper.InventoryMapper">
+  <select id="listView" resultType="map">
+    SELECT inv.id, inv.item_id AS itemId, i.name AS itemName, i.sku, c.name AS categoryName,
+           inv.quantity, i.safety_stock AS safetyStock, i.unit, i.unit_price AS unitPrice,
+           CASE
+             WHEN inv.quantity &lt; i.safety_stock THEN 'LOW'
+             WHEN i.safety_stock &gt; 0 AND inv.quantity &lt;= i.safety_stock * 1.2 THEN 'WARN'
+             ELSE 'NORMAL'
+           END AS stockStatus,
+           inv.updated_at AS updatedAt
+    FROM inventory inv
+    JOIN supply_item i ON inv.item_id = i.id
+    JOIN supply_category c ON i.category_id = c.id
+    <where>
+      <if test="keyword != null and keyword != ''">
+        AND (i.name LIKE CONCAT('%', #{keyword}, '%') OR i.sku LIKE CONCAT('%', #{keyword}, '%'))
+      </if>
+      <if test="categoryId != null">
+        AND i.category_id = #{categoryId}
+      </if>
+      <if test="status != null and status == 'LOW'">
+        AND inv.quantity &lt; i.safety_stock
+      </if>
+    </where>
+    ORDER BY c.sort_order, i.id
+  </select>
+  <select id="findByItemId" resultType="Inventory">
+    SELECT id, item_id, quantity, updated_at FROM inventory WHERE item_id = #{itemId}
+  </select>
+  <insert id="insertRow">
+    INSERT INTO inventory (item_id, quantity) VALUES (#{itemId}, #{quantity})
+  </insert>
+  <update id="addQuantity">
+    UPDATE inventory SET quantity = quantity + #{delta} WHERE item_id = #{itemId}
+  </update>
+  <delete id="deleteByItemId">DELETE FROM inventory WHERE item_id = #{itemId}</delete>
+  <select id="lowStock" resultType="map">
+    SELECT inv.item_id AS itemId, i.name AS itemName, i.sku, c.name AS categoryName,
+           inv.quantity, i.safety_stock AS safetyStock, (i.safety_stock - inv.quantity) AS shortage, i.unit
+    FROM inventory inv
+    JOIN supply_item i ON inv.item_id = i.id
+    JOIN supply_category c ON i.category_id = c.id
+    WHERE inv.quantity &lt; i.safety_stock
+    ORDER BY shortage DESC, i.id
+  </select>
+</mapper>

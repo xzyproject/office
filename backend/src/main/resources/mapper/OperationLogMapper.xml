@@ -1,0 +1,33 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "https://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.manufacturing.office.mapper.OperationLogMapper">
+  <insert id="insert" useGeneratedKeys="true" keyProperty="id">
+    INSERT INTO operation_log (operator_id, operator_name, action, target_type, target_id, detail)
+    VALUES (#{operatorId}, #{operatorName}, #{action}, #{targetType}, #{targetId}, #{detail})
+  </insert>
+
+  <sql id="whereClause">
+    <where>
+      <if test="keyword != null and keyword != ''">
+        AND (operator_name LIKE CONCAT('%', #{keyword}, '%') OR detail LIKE CONCAT('%', #{keyword}, '%'))
+      </if>
+      <if test="action != null and action != ''">
+        AND action = #{action}
+      </if>
+    </where>
+  </sql>
+
+  <select id="list" resultType="map">
+    SELECT id, operator_id AS operatorId, operator_name AS operatorName, action,
+           target_type AS targetType, target_id AS targetId, detail, created_at AS createdAt
+    FROM operation_log
+    <include refid="whereClause"/>
+    ORDER BY id DESC
+    LIMIT #{limit} OFFSET #{offset}
+  </select>
+
+  <select id="count" resultType="int">
+    SELECT COUNT(*) FROM operation_log
+    <include refid="whereClause"/>
+  </select>
+</mapper>

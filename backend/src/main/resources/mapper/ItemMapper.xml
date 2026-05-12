@@ -1,0 +1,38 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "https://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.manufacturing.office.mapper.ItemMapper">
+  <select id="listWithCategory" resultType="map">
+    SELECT i.id, i.category_id AS categoryId, c.name AS categoryName, i.name, i.sku, i.unit,
+           i.unit_price AS unitPrice, i.safety_stock AS safetyStock, i.remark, i.created_at AS createdAt
+    FROM supply_item i JOIN supply_category c ON i.category_id = c.id
+    <where>
+      <if test="keyword != null and keyword != ''">
+        AND (i.name LIKE CONCAT('%', #{keyword}, '%') OR i.sku LIKE CONCAT('%', #{keyword}, '%'))
+      </if>
+      <if test="categoryId != null">
+        AND i.category_id = #{categoryId}
+      </if>
+    </where>
+    ORDER BY c.sort_order, i.id
+  </select>
+  <select id="findById" resultType="SupplyItem">
+    SELECT id, category_id, name, sku, unit, unit_price, safety_stock, remark, created_at
+    FROM supply_item WHERE id = #{id}
+  </select>
+  <insert id="insert" useGeneratedKeys="true" keyProperty="id">
+    INSERT INTO supply_item (category_id, name, sku, unit, unit_price, safety_stock, remark)
+    VALUES (#{categoryId}, #{name}, #{sku}, #{unit}, #{unitPrice}, #{safetyStock}, #{remark})
+  </insert>
+  <update id="update">
+    UPDATE supply_item SET category_id = #{categoryId}, name = #{name}, sku = #{sku}, unit = #{unit},
+           unit_price = #{unitPrice}, safety_stock = #{safetyStock}, remark = #{remark}
+    WHERE id = #{id}
+  </update>
+  <delete id="deleteById">DELETE FROM supply_item WHERE id = #{id}</delete>
+  <select id="countByCategory" resultType="int">
+    SELECT COUNT(*) FROM supply_item WHERE category_id = #{categoryId}
+  </select>
+  <select id="countLinesByItemId" resultType="int">
+    SELECT COUNT(*) FROM requisition_line WHERE item_id = #{itemId}
+  </select>
+</mapper>

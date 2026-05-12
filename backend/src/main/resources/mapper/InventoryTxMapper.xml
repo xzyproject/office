@@ -1,0 +1,47 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "https://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.manufacturing.office.mapper.InventoryTxMapper">
+  <insert id="insert" useGeneratedKeys="true" keyProperty="id">
+    INSERT INTO inventory_tx (item_id, delta, before_quantity, after_quantity, reason, ref_id, operator_id, note)
+    VALUES (#{itemId}, #{delta}, #{beforeQuantity}, #{afterQuantity}, #{reason}, #{refId}, #{operatorId}, #{note})
+  </insert>
+
+  <sql id="whereClause">
+    <where>
+      <if test="keyword != null and keyword != ''">
+        AND (i.name LIKE CONCAT('%', #{keyword}, '%') OR i.sku LIKE CONCAT('%', #{keyword}, '%') OR tx.note LIKE CONCAT('%', #{keyword}, '%'))
+      </if>
+      <if test="reason != null and reason != ''">
+        AND tx.reason = #{reason}
+      </if>
+      <if test="itemId != null">
+        AND tx.item_id = #{itemId}
+      </if>
+    </where>
+  </sql>
+
+  <select id="list" resultType="map">
+    SELECT tx.id, tx.item_id AS itemId, i.name AS itemName, i.sku, tx.delta,
+           tx.before_quantity AS beforeQuantity, tx.after_quantity AS afterQuantity,
+           tx.reason, tx.ref_id AS refId, tx.operator_id AS operatorId,
+           u.real_name AS operatorName, tx.note, tx.created_at AS createdAt
+    FROM inventory_tx tx
+    JOIN supply_item i ON tx.item_id = i.id
+    JOIN sys_user u ON tx.operator_id = u.id
+    <include refid="whereClause"/>
+    ORDER BY tx.id DESC
+    LIMIT #{limit} OFFSET #{offset}
+  </select>
+
+  <select id="count" resultType="int">
+    SELECT COUNT(*)
+    FROM inventory_tx tx
+    JOIN supply_item i ON tx.item_id = i.id
+    JOIN sys_user u ON tx.operator_id = u.id
+    <include refid="whereClause"/>
+  </select>
+
+  <select id="countByItemId" resultType="int">
+    SELECT COUNT(*) FROM inventory_tx WHERE item_id = #{itemId}
+  </select>
+</mapper>

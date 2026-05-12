@@ -1,0 +1,44 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "https://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.manufacturing.office.mapper.UserMapper">
+  <select id="findByUsername" resultType="SysUser">
+    SELECT id, dept_id, username, password_hash, real_name, role, active, created_at
+    FROM sys_user WHERE username = #{username} AND active = 1
+  </select>
+  <select id="findById" resultType="SysUser">
+    SELECT id, dept_id, username, password_hash, real_name, role, active, created_at
+    FROM sys_user WHERE id = #{id}
+  </select>
+  <select id="list" resultType="map">
+    SELECT u.id, u.dept_id AS deptId, d.name AS deptName, u.username, u.real_name AS realName,
+           u.role, u.active, u.created_at AS createdAt
+    FROM sys_user u
+    JOIN sys_department d ON u.dept_id = d.id
+    <where>
+      <if test="keyword != null and keyword != ''">
+        AND (u.username LIKE CONCAT('%', #{keyword}, '%') OR u.real_name LIKE CONCAT('%', #{keyword}, '%'))
+      </if>
+      <if test="role != null and role != ''">
+        AND u.role = #{role}
+      </if>
+      <if test="deptId != null">
+        AND u.dept_id = #{deptId}
+      </if>
+    </where>
+    ORDER BY u.id
+  </select>
+  <insert id="insert" useGeneratedKeys="true" keyProperty="id">
+    INSERT INTO sys_user (dept_id, username, password_hash, real_name, role, active)
+    VALUES (#{deptId}, #{username}, #{passwordHash}, #{realName}, #{role}, #{active})
+  </insert>
+  <update id="update">
+    UPDATE sys_user SET dept_id = #{deptId}, real_name = #{realName}, role = #{role}, active = #{active}
+    WHERE id = #{id}
+  </update>
+  <update id="updatePassword">
+    UPDATE sys_user SET password_hash = #{passwordHash} WHERE id = #{id}
+  </update>
+  <update id="updateActive">
+    UPDATE sys_user SET active = #{active} WHERE id = #{id}
+  </update>
+</mapper>

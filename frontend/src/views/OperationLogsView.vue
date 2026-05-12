@@ -1,0 +1,8 @@
+<script setup lang="ts">
+import { onMounted, ref } from 'vue'
+import * as api from '../api'
+const rows=ref<Record<string,unknown>[]>([]); const err=ref(''); const keyword=ref(''); const action=ref(''); const total=ref(0)
+async function load(){const res=await api.fetchOperationLogs({keyword:keyword.value,action:action.value||undefined,page:1,pageSize:50});rows.value=res.list;total.value=res.total}
+onMounted(async()=>{try{await load()}catch(e){err.value=e instanceof Error?e.message:'加载失败'}})
+</script>
+<template><div><h1 class="text-2xl font-semibold text-slate-800">操作日志</h1><p class="mt-1 text-sm text-slate-600">记录登录、申请、审批、发放、库存调整等关键操作。</p><p v-if="err" class="mt-4 text-red-600 text-sm">{{err}}</p><div class="mt-6 flex gap-2"><input v-model="keyword" class="rounded-lg border px-3 py-2 text-sm" placeholder="操作人或详情" @keyup.enter="load"/><input v-model="action" class="rounded-lg border px-3 py-2 text-sm" placeholder="操作类型" @keyup.enter="load"/><button class="rounded-lg bg-slate-800 px-4 py-2 text-sm text-white" @click="load">筛选</button></div><div class="mt-6 overflow-x-auto rounded-xl border bg-white shadow-sm"><table class="w-full text-sm text-left min-w-[760px]"><thead class="bg-slate-50 border-b"><tr><th class="px-4 py-3">操作人</th><th>类型</th><th>对象</th><th>详情</th><th>时间</th></tr></thead><tbody><tr v-for="r in rows" :key="String(r.id)" class="border-b last:border-0"><td class="px-4 py-3">{{r.operatorName}}</td><td>{{r.action}}</td><td>{{r.targetType}} #{{r.targetId}}</td><td>{{r.detail}}</td><td>{{r.createdAt}}</td></tr></tbody></table></div><div class="mt-4 text-sm text-slate-600">共 {{total}} 条</div></div></template>

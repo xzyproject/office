@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "https://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.manufacturing.office.mapper.DepartmentMapper">
+  <select id="listAll" resultType="Department">
+    SELECT id, name, code, created_at FROM sys_department ORDER BY id
+  </select>
+  <insert id="insert" useGeneratedKeys="true" keyProperty="id">
+    INSERT INTO sys_department (name, code) VALUES (#{name}, #{code})
+  </insert>
+  <update id="update">
+    UPDATE sys_department SET name = #{name}, code = #{code} WHERE id = #{id}
+  </update>
+  <delete id="deleteById">
+    DELETE FROM sys_department WHERE id = #{id}
+  </delete>
+  <select id="countUsers" resultType="int">
+    SELECT COUNT(*) FROM sys_user WHERE dept_id = #{id}
+  </select>
+</mapper>

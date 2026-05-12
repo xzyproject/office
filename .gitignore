@@ -1,0 +1,30 @@
+# IDE
+.idea/
+.vscode/
+*.iml
+
+# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+dist/
+build/
+.eggs/
+
+# Env
+.env
+*.local
+
+# Chroma vector DB (auto-generated)
+chroma_db/
+
+# Node
+node_modules/
+frontend/dist/
+
+# Java
+backend/target/
+
+# OS
+.DS_Store
+Thumbs.db
